@@ -759,22 +759,35 @@ if ($current_page == 'home') {
                 <script>
                 // Dynamically show/hide teammate fields based on number of team members
                 document.addEventListener('DOMContentLoaded', function() {
-                    // Find the num_team_members value from previous stage (saved in DB or session)
-                    var num = '<?php echo isset($project_data['num_team_members']) ? (int)$project_data['num_team_members'] : 1; ?>';
+                    var num = parseInt('<?php echo isset($project_data['num_team_members']) ? (int)$project_data['num_team_members'] : 1; ?>', 10);
+                    if (isNaN(num) || num < 1) num = 1; // Default to 1 if missing or invalid
                     function showTeammates(n) {
-                        document.getElementById('teammate2').style.display = (n >= 2) ? '' : 'none';
-                        document.getElementById('teammate3').style.display = (n >= 3) ? '' : 'none';
-                        document.getElementById('teammate4').style.display = (n >= 4) ? '' : 'none';
-                        // Set required attributes dynamically
+                        var sections = [
+                            document.getElementById('teammate2'),
+                            document.getElementById('teammate3'),
+                            document.getElementById('teammate4')
+                        ];
                         var fields = [
                             ['member2_first_name','member2_last_name','member2_mobile','member2_email','member2_dob'],
                             ['member3_first_name','member3_last_name','member3_mobile','member3_email','member3_dob'],
                             ['member4_first_name','member4_last_name','member4_mobile','member4_email','member4_dob']
                         ];
-                        for (let i=0; i<fields.length; i++) {
-                            for (let f of fields[i]) {
-                                var el = document.getElementById(f);
-                                if (el) el.required = (n >= i+2);
+                        for (let i=0; i<sections.length; i++) {
+                            if (n >= i+2) {
+                                sections[i].style.display = '';
+                                for (let f of fields[i]) {
+                                    var el = document.getElementById(f);
+                                    if (el) el.required = true;
+                                }
+                            } else {
+                                sections[i].style.display = 'none';
+                                for (let f of fields[i]) {
+                                    var el = document.getElementById(f);
+                                    if (el) {
+                                        el.required = false;
+                                        el.value = '';
+                                    }
+                                }
                             }
                         }
                     }
